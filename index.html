@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semangat Ujian, Naomi! 💖</title>
+<style>
+@font-face{font-family:"Pixelify Sans";src:url(assets/fonts/PixelifySans-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:"Silkscreen";src:url(assets/fonts/Silkscreen-Regular.ttf);font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Pixelify Sans","Courier New",monospace;font-weight:500;display:grid;place-items:center;overflow:hidden;color:#5a2d5f;
+ background:linear-gradient(135deg,#ffd9ea,#e9dbff,#d8edff)}
+body.party{color:#fff;text-shadow:3px 3px 0 #0005;
+ background:linear-gradient(120deg,#ff5f6d,#ffc371,#fff75e,#5eff9a,#5ec8ff,#a35eff,#ff5fd0,#ff5f6d);
+ background-size:300% 300%;animation:rainbow 4s linear infinite}
+@keyframes rainbow{from{background-position:0% 50%}to{background-position:100% 50%}}
+main{position:relative;z-index:3;text-align:center;padding:20px;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:560px}
+h1{margin:0;font:400 clamp(1.5rem,6.2vw,2.6rem)/1.3 "Silkscreen","Courier New",monospace}
+.sub{margin:0;font-size:1.25rem}
+#btn{width:min(56vw,210px);aspect-ratio:1;border:0;border-radius:50%;color:#fff;font:400 1.25rem/1.3 "Silkscreen","Courier New",monospace;cursor:pointer;
+ background:radial-gradient(circle at 30% 28%,#ff9ad5,#ff3d9a 70%);box-shadow:0 12px 0 #c2236f,0 22px 40px #0004;
+ animation:pulse 1.4s ease-in-out infinite;margin:10px 0 14px;text-shadow:0 2px 0 #c2236f}
+#btn:active{translate:0 8px;box-shadow:0 4px 0 #c2236f,0 10px 20px #0004}
+#btn:focus-visible{outline:5px solid #ffd23f;outline-offset:6px}
+#btn.boom{animation:boom .5s ease-in forwards;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes boom{40%{transform:scale(1.5) rotate(10deg)}to{transform:scale(0);opacity:0}}
+#msg{min-height:3.2em;margin:0;font-size:1.45rem;max-width:30ch}
+#msg.in{animation:msgin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes msgin{from{transform:scale(.3);opacity:0}}
+#cats{position:fixed;inset:0;z-index:5;pointer-events:none}
+.cat{--s:clamp(70px,19vw,140px);position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);
+ border-radius:24%;border:4px solid #fff;box-shadow:0 8px 20px #0004;
+ animation:pop .6s cubic-bezier(.2,1.6,.4,1) both,bob 1.8s ease-in-out .8s infinite}
+@keyframes pop{from{transform:scale(0) rotate(-200deg);opacity:0}to{transform:scale(1) rotate(var(--rot))}}
+@keyframes bob{50%{translate:0 -14px}}
+#cv{position:fixed;inset:0;z-index:10;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .5s ease-out}
+@keyframes fl{from{opacity:.95}to{opacity:0}}
+.ring{position:fixed;z-index:9;width:20px;height:20px;margin:-10px;border:6px solid #fff;border-radius:50%;pointer-events:none;animation:ring .9s ease-out forwards}
+@keyframes ring{to{transform:scale(45);opacity:0}}
+@media (prefers-reduced-motion:reduce){#btn{animation:none}body.party{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Semangat ujian akhirnya ya sayangg!! 💖</h1>
+  <p class="sub">Pencet tombolnya!</p>
+  <button id="btn">Pencet sini!! </button>
+  <p id="msg" aria-live="polite"></p>
+</main>
+<div id="cats"></div>
+<canvas id="cv"></canvas>
+<div id="flash"></div>
+
+<script>
+// Mau pakai GIF kucing sendiri? Taruh file di folder assets/ lalu tambahin namanya di sini.
+const GIFS=['assets/kucing1.gif','assets/kucing2.gif','assets/kucing3.gif','assets/kucing4.gif','assets/kucing5.gif'];
+const MSGS=[
+ 'aku yakin kamu udah belajar semaksimal mungkin, tinggal percaya sama diri sendiri!',
+ 'apa pun hasilnya, aku bangga banget sama kamu jangan lupa',
+ 'mau gimanapun aku tetep bakal nemenin kamuu',
+ 'inget kamu nggak sendirian, ada aku yaaa',
+ 'kamu jangan sampe ragu sama diri sendiriiii',
+ 'selesai ujian gas mabarr',
+ 'jangan lupa istirahat ya, otak kamu juga butuh peluk ato kamu yang aku peluk? '
+];
+const SLOTS=[[10,12],[50,7],[90,12],[8,48],[92,48],[10,84],[50,92],[90,84]];
+const $=s=>document.querySelector(s), btn=$('#btn'), cv=$('#cv'), ctx=cv.getContext('2d');
+let W,H,parts=[],running=false,busy=false;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+addEventListener('resize',size);size();
+
+const COLORS=['#ff3d9a','#ffd23f','#3ddcff','#7cff6b','#a66bff','#ff7a3d','#ffffff'];
+function burst(x,y,n,spread=Math.PI*2,dir=0,pow=1){
+  for(let i=0;i<n;i++){
+    const a=dir+(Math.random()-.5)*spread, v=(6+Math.random()*16)*pow, q=Math.random();
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:7+Math.random()*8,h:5+Math.random()*6,
+      r:Math.random()*6,vr:(Math.random()-.5)*.4,c:COLORS[Math.random()*COLORS.length|0],
+      s:q<.2?'o':q<.28?'h':'r',life:1});
+  }
+  if(!running){running=true;loop()}
+}
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  parts=parts.filter(p=>p.y<H+40&&p.life>0);
+  ctx.font='20px serif';
+  for(const p of parts){
+    p.vx*=.985;p.vy=p.vy*.985+.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.004;
+    ctx.save();ctx.globalAlpha=Math.min(1,p.life*3);ctx.translate(p.x,p.y);ctx.rotate(p.r);
+    ctx.scale(1,Math.cos(p.r*3));ctx.fillStyle=p.c;
+    if(p.s==='o'){ctx.beginPath();ctx.arc(0,0,p.w/2,0,7);ctx.fill()}
+    else if(p.s==='h')ctx.fillText('💖',-10,8);
+    else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  }
+  if(parts.length)requestAnimationFrame(loop);else{running=false;ctx.clearRect(0,0,W,H)}
+}
+
+function ring(x,y,c){const r=document.createElement('div');r.className='ring';r.style.left=x+'px';r.style.top=y+'px';
+  if(c)r.style.borderColor=c;document.body.appendChild(r);setTimeout(()=>r.remove(),1000)}
+function flash(){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function showCats(){
+  const box=$('#cats');box.innerHTML='';
+  [...SLOTS].sort(()=>Math.random()-.5).forEach(([x,y],i)=>{
+    const im=new Image();im.src=GIFS[Math.random()*GIFS.length|0];im.alt='kucing lucu';im.className='cat';
+    im.style.left=x+'%';im.style.top=y+'%';im.style.animationDelay=(i*90)+'ms,'+(800+i*90)+'ms';
+    im.style.setProperty('--rot',(Math.random()*24-12)+'deg');im.onerror=()=>im.remove();box.appendChild(im);
+  });
+}
+function showMsg(){const m=$('#msg');m.textContent=MSGS[Math.random()*MSGS.length|0];
+  m.classList.remove('in');void m.offsetWidth;m.classList.add('in')}
+
+btn.addEventListener('click',()=>{
+  if(busy)return;busy=true;
+  const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  btn.classList.add('boom');document.body.classList.add('party');
+  flash();ring(x,y);setTimeout(()=>ring(x,y,'#ffd23f'),150);
+  burst(x,y,200);
+  setTimeout(()=>{burst(0,H,90,1.2,-Math.PI/3,1.3);burst(W,H,90,1.2,-Math.PI*2/3,1.3)},250);
+  setTimeout(()=>burst(W/2,0,120,Math.PI,Math.PI/2,.6),650);
+  showCats();showMsg();
+  if(navigator.vibrate)navigator.vibrate([80,40,120]);
+  setTimeout(()=>{btn.classList.remove('boom');btn.textContent='Meledak lagi! 💥';busy=false},1400);
+});
+</script>
+</body>
+</html>
